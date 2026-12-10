@@ -4,9 +4,7 @@ package advent2023.problems.day24
 import lib.Timer.time
 import lib.{Files, GaussianElimination, Problem, Rational}
 
-import scala.annotation.tailrec
 import scala.language.implicitConversions
-import scala.math.Fractional.Implicits.infixFractionalOps
 import scala.math.Numeric.BigIntIsIntegral
 
 case class Day24(lines: Vector[String]) extends Problem {
@@ -44,7 +42,7 @@ case class Day24(lines: Vector[String]) extends Problem {
 
     println(s"$solution")
 
-    val result = solution(0) + solution(1) + solution(2)
+    val result = (solution(0) + solution(1) + solution(2)).d
 
     println(s"Result 2: $result")
   }
