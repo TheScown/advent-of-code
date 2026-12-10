@@ -4,7 +4,7 @@ package lib
 import scala.language.implicitConversions
 import scala.math.{ScalaNumber, ScalaNumericConversions}
 
-case class Rational[T](d: T, q: T)(implicit n: Integral[T]) extends ScalaNumber with ScalaNumericConversions {
+case class Rational[T](d: T, q: T)(implicit n: Integral[T]) extends ScalaNumber with ScalaNumericConversions with Ordered[Rational[T]] {
 
   if (q == n.zero) {
     throw new ArithmeticException("/ by zero")
@@ -29,9 +29,12 @@ case class Rational[T](d: T, q: T)(implicit n: Integral[T]) extends ScalaNumber 
   def unary_-(): Rational[T] = Rational(n.negate(d), q)
 
   def simplify: Rational[T] = {
-    val factor = Integers.gcd(d, q)
-    if (factor == n.one) this
-    else Rational(n.quot(d, factor), n.quot(q, factor)).simplify
+    if (q == n.one) this
+    else {
+      val factor = Integers.gcd(d, q)
+      if (factor == n.one) this
+      else Rational(n.quot(d, factor), n.quot(q, factor)).simplify
+    }
   }
 
   override def underlying(): AnyRef = this
@@ -45,6 +48,13 @@ case class Rational[T](d: T, q: T)(implicit n: Integral[T]) extends ScalaNumber 
   override def floatValue: Float = n.toFloat(d) / n.toFloat(q)
 
   override def doubleValue: Double = n.toDouble(d) / n.toDouble(q)
+
+  override def compare(that: Rational[T]): Int = {
+    if (this.q == that.q) n.compare(this.d, that.d)
+    else
+      Rational(n.times(this.d, that.q), n.times(this.q, that.q))
+        .compare(Rational(n.times(that.d, this.q), n.times(that.q, this.q)))
+  }
 }
 case object Rational {
   def ZERO[T](implicit n: Integral[T]): Rational[T] = Rational(n.zero, n.one)

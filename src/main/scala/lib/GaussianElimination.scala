@@ -29,31 +29,39 @@ case object GaussianElimination {
       }
       else {
         val possiblePivot = system(index)(index)
-        val swappedCoefficients = if (possiblePivot != Rational.ZERO(n)) system else {
-          (index + 1 until system.size).find(r => system(r)(index) != Rational.ZERO(n)) match {
-            case None =>
-              println("No solution")
-              return None
-            case Some(r) =>
-              println(s"Swapping $r, $index")
-              system.updated(index, system(r)).updated(r, system(index))
+        val maybeSwappedCoefficients = if (possiblePivot != Rational.ZERO(n)) Some(system) else {
+          val possiblePivotRows = (index + 1 until system.size).filter(r => system(r)(index) != Rational.ZERO(n))
+
+          if (possiblePivotRows.isEmpty) {
+            println("No swap needed")
+            None
+          }
+          else {
+            val r = possiblePivotRows.maxBy(r => system(r)(index))
+
+            Some(system.updated(index, system(r)).updated(r, system(index)))
           }
         }
-        val pivot = swappedCoefficients(index)(index)
 
-        val dividedRow = swappedCoefficients(index).map(x => x / pivot)
-        val rowProcessed = swappedCoefficients.updated(index, dividedRow)
+        if (maybeSwappedCoefficients.isEmpty) helper(system, index + 1)
+        else {
+          val swappedCoefficients = maybeSwappedCoefficients.get
+          val pivot = swappedCoefficients(index)(index)
 
-        val remainingRowsProcessed = (index + 1 until system.size).foldLeft(rowProcessed) {(cfs, i) =>
-          val multiplier = -cfs(i)(index)
-          val updatedRow = cfs(index).map(_ * multiplier).zip(cfs(i)).map({
-            case (a, b) => a + b
-          })
+          val dividedRow = swappedCoefficients(index).map(x => x / pivot)
+          val rowProcessed = swappedCoefficients.updated(index, dividedRow)
 
-          cfs.updated(i, updatedRow)
+          val remainingRowsProcessed = (index + 1 until system.size).foldLeft(rowProcessed) { (cfs, i) =>
+            val multiplier = -cfs(i)(index)
+            val updatedRow = cfs(index).map(r => (r * multiplier).simplify).zip(cfs(i)).map({
+              case (a, b) => a + b
+            })
+
+            cfs.updated(i, updatedRow)
+          }
+
+          helper(remainingRowsProcessed, index + 1)
         }
-
-        helper(remainingRowsProcessed, index + 1)
       }
     }
 

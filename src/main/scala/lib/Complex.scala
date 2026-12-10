@@ -23,6 +23,12 @@ case class Complex[T](re: T, im: T)(implicit n: Integral[T]) extends Ordered[Com
     val q = x * conj
     Complex(d.re / q.re, d.im / q.re)
   }
+  def %(x: Complex[T]): Complex[T] = {
+    val conj = x.conjugate
+    val d = this * conj
+    val q = x * conj
+    Complex(d.re % q.re, d.im % q.re)
+  }
   def unary_-(): Complex[T] = Complex(-re, -im)
 
   def +(x: T): Complex[T] = this + Complex(x, n.zero)
@@ -151,5 +157,22 @@ case object Complex {
     def compare(x: Complex[Long], y: Complex[Long]): Int = x.compare(y)
   }
   implicit object ComplexLongIsIntegral extends ComplexLongIsIntegral {}
+
+  trait ComplexBigIntIsIntegral extends Integral[Complex[BigInt]] {
+    def plus(x: Complex[BigInt], y: Complex[BigInt]): Complex[BigInt] = x + y
+    def minus(x: Complex[BigInt], y: Complex[BigInt]): Complex[BigInt] = x - y
+    def times(x: Complex[BigInt], y: Complex[BigInt]): Complex[BigInt] = x * y
+    def quot(x: Complex[BigInt], y: Complex[BigInt]): Complex[BigInt] = x / y
+    def rem(x: Complex[BigInt], y: Complex[BigInt]): Complex[BigInt] = x % y
+    def negate(x: Complex[BigInt]): Complex[BigInt] = -x
+    def fromInt(x: Int): Complex[BigInt] = Complex[BigInt](x, 0)
+    def parseString(str: String): Option[Complex[BigInt]] = ???
+    def toInt(x: Complex[BigInt]): Int = x.re.toInt
+    def toLong(x: Complex[BigInt]): Long = x.re.toLong
+    def toFloat(x: Complex[BigInt]): Float = x.re.floatValue
+    def toDouble(x: Complex[BigInt]): Double = x.re.doubleValue
+    def compare(x: Complex[BigInt], y: Complex[BigInt]): Int = x.compare(y)
+  }
+  implicit object ComplexBigIntIsIntegral extends ComplexBigIntIsIntegral {}
 
 }
