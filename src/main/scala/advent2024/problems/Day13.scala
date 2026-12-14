@@ -4,7 +4,6 @@ package advent2024.problems
 import lib.{Files, GaussianElimination, Problem, Rational}
 
 import scala.annotation.tailrec
-import scala.math.Ordering.Implicits.infixOrderingOps
 
 case class Day13(input: Vector[String]) extends Problem {
   override def solve1(): Unit = {
@@ -31,8 +30,7 @@ case class Day13(input: Vector[String]) extends Problem {
     val result = machines.map { machine =>
       GaussianElimination.solve[Long](machine.equations)
     }
-      .filter(_.isDefined)
-      .map(_.get)
+      .map(system => system.map(_.last))
       .filter(row => row.forall(v => v > Rational.ZERO[Long] && v.isWhole))
       .map(row => 3 * row.head.d + row.last.d)
       .sum

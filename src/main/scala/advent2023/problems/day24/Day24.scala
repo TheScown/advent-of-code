@@ -37,8 +37,8 @@ case class Day24(lines: Vector[String]) extends Problem {
       println(s"Trying ${hs(0)}, ${hs(1)}, ${hs(2)}")
       val system = equations(hs(0), hs(1), hs(2))
 
-      GaussianElimination.solve(system)
-    }.find(_.isDefined).get.get
+      GaussianElimination.solve(system).map(_.last)
+    }.take(1).toVector.head
 
     println(s"$solution")
 

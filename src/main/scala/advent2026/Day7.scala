@@ -3,9 +3,6 @@ package advent2026
 
 import lib._
 
-import com.microsoft.z3.Status
-import nitaii.z3.solver.Z3Utils._
-
 case class Day7(input: Vector[String]) extends Problem {
   override def solve1(): Unit = {
     val mapping = parse()
@@ -58,37 +55,36 @@ case class Day7(input: Vector[String]) extends Problem {
       }
     }.toVector
 
-    val solver = newSolver
+    val variables = equations.flatMap {
+      case (lhs, _) => lhs.map(_._1)
+    }.distinct
 
-    val expressions = equations.flatMap { e =>
-      val xExpressions = e._1.map {
-        case (variable, coefficient) => R(variable + "_X") * coefficient.toDouble
-      }
+    val variablesWithXAtEnd = variables.filterNot(_ == "X") :+ "X"
+    val variableIndices = variablesWithXAtEnd.zipWithIndex.toMap
 
-      val yExpressions = e._1.map {
-        case (variable, coefficient) => R(variable + "_Y") * coefficient.toDouble
-      }
+    val solvableEquations = equations.map {
+      case (lhs, rhs) =>
+        val lhsVector = Vector.fill(variables.size)(Rational.ZERO[BigInt])
+        val updatedLhs = lhs.foldLeft(lhsVector) {
+          case (v, (variable, coefficient)) =>
+            v.updated(variableIndices(variable), Rational(coefficient, BigInt(1)))
+        }
 
-      Seq(
-        xExpressions.reduce(_ + _) ~= e._2._1.toDouble,
-        yExpressions.reduce(_ + _) ~= e._2._2.toDouble
-      )
+        (updatedLhs :+ Rational(rhs._1, BigInt(1)), updatedLhs :+ Rational(rhs._2, BigInt(1)))
     }
 
-    expressions.foreach(e => solver.add(e))
+    val xSystem = solvableEquations.map(_._1)
+    val ySystem = solvableEquations.map(_._2)
 
-    if (solver.check() == Status.SATISFIABLE) {
-      val model = solver.getModel
-      val x = model.eval(R("X_X"), false)
-      val y = model.eval(R("X_Y"), false)
+    val xSolution = GaussianElimination.solve(xSystem)
+    val ySolution = GaussianElimination.solve(ySystem)
 
-      val result = s"$x,$y"
+    val x = xSolution.map(_.last).last
+    val y = ySolution.map(_.last).last
 
-      println(s"Result 2: $result")
-    }
-    else {
-      println("NOT SOLVABLE")
-    }
+    val result = s"${x.d},${y.d}"
+
+    println(s"Result 2: $result")
   }
 
   private def parse(): Map[String, Vector[Operation]] = {
@@ -117,5 +113,5 @@ case object Day7 extends App {
   val input = Files.lines("2026/day7.txt")
   val problem = Day7(input)
   problem.solve1()
-  problem.solve2()
+  Timer.time(() => problem.solve2())
 }

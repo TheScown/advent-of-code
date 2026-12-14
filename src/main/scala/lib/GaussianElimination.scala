@@ -5,51 +5,50 @@ import scala.annotation.tailrec
 import scala.language.implicitConversions
 
 case object GaussianElimination {
-  def solve[T](system: Vector[Vector[Rational[T]]])(implicit n: Integral[T]): Option[Vector[Rational[T]]] = {
+  def solve[T](system: Vector[Vector[Rational[T]]])(implicit n: Integral[T]): Vector[Vector[Rational[T]]] = {
     @tailrec
-    def helper(system: Vector[Vector[Rational[T]]], index: Int): Option[Vector[Rational[T]]] = {
-      if (index == system.size) {
+    def helper(system: Vector[Vector[Rational[T]]], rowIndex: Int, columnIndex: Int): Vector[Vector[Rational[T]]] = {
+      if (rowIndex == system.size) {
         // We now have a diagonal matrix of ones
-        Some(system.map(_.last))
+        system
       }
       else {
-        val possiblePivot = system(index)(index)
+        val possiblePivot = system(rowIndex)(columnIndex)
         val maybeSwappedCoefficients = if (possiblePivot != Rational.ZERO(n)) Some(system) else {
-          val possiblePivotRows = (index + 1 until system.size).filter(r => system(r)(index) != Rational.ZERO(n))
+          val possiblePivotRows = (rowIndex + 1 until system.size).filter(r => system(r)(columnIndex) != Rational.ZERO(n))
 
           if (possiblePivotRows.isEmpty) {
-            println("No swap needed")
             None
           }
           else {
-            val r = possiblePivotRows.maxBy(r => system(r)(index))
+            val r = possiblePivotRows.maxBy(r => system(r)(columnIndex))
 
-            Some(system.updated(index, system(r)).updated(r, system(index)))
+            Some(system.updated(rowIndex, system(r)).updated(r, system(rowIndex)))
           }
         }
 
-        if (maybeSwappedCoefficients.isEmpty) helper(system, index + 1)
+        if (maybeSwappedCoefficients.isEmpty) helper(system, rowIndex, columnIndex + 1)
         else {
           val swappedCoefficients = maybeSwappedCoefficients.get
-          val pivot = swappedCoefficients(index)(index)
+          val pivot = swappedCoefficients(rowIndex)(columnIndex)
 
-          val dividedRow = swappedCoefficients(index).map(x => x / pivot)
-          val rowProcessed = swappedCoefficients.updated(index, dividedRow)
+          val dividedRow = swappedCoefficients(rowIndex).map(x => x / pivot)
+          val rowProcessed = swappedCoefficients.updated(rowIndex, dividedRow)
 
-          val remainingRowsProcessed = system.indices.filterNot(_ == index).foldLeft(rowProcessed) { (cfs, i) =>
-            val multiplier = -cfs(i)(index)
-            val updatedRow = cfs(index).map(r => (r * multiplier).simplify).zip(cfs(i)).map({
+          val remainingRowsProcessed = system.indices.filterNot(_ == rowIndex).foldLeft(rowProcessed) { (cfs, i) =>
+            val multiplier = -cfs(i)(columnIndex)
+            val updatedRow = cfs(rowIndex).map(r => (r * multiplier).simplify).zip(cfs(i)).map({
               case (a, b) => a + b
             })
 
             cfs.updated(i, updatedRow)
           }
 
-          helper(remainingRowsProcessed, index + 1)
+          helper(remainingRowsProcessed, rowIndex + 1, columnIndex + 1)
         }
       }
     }
 
-    helper(system, 0)
+    helper(system, 0, 0)
   }
 }
