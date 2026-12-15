@@ -8,7 +8,7 @@ case object GaussianElimination {
   def solve[T](system: Vector[Vector[Rational[T]]])(implicit n: Integral[T]): Vector[Vector[Rational[T]]] = {
     @tailrec
     def helper(system: Vector[Vector[Rational[T]]], rowIndex: Int, columnIndex: Int): Vector[Vector[Rational[T]]] = {
-      if (rowIndex == system.size) {
+      if (rowIndex == system.size || columnIndex == system.head.size - 1) {
         // We now have a diagonal matrix of ones
         system
       }
