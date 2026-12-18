@@ -44,5 +44,10 @@ case class UnionFind(size: Int) {
 }
 
 case object UnionFind {
-
+  def apply(other: UnionFind): UnionFind = {
+    val newUnionFind = UnionFind(other.size)
+    other.parents.indices.foreach(i => newUnionFind.parents(i) = other.parents(i))
+    other.sizes.indices.foreach(i => newUnionFind.sizes(i) = other.sizes(i))
+    newUnionFind
+  }
 }

@@ -218,6 +218,10 @@ case class Grid[T](values: Vector[Vector[T]], wrapping: Boolean = false) {
     values.flatten.forall(p)
   }
 
+  def sum(implicit num: Numeric[T]): T = {
+    values.map(_.sum).sum
+  }
+
   def size: Int = {
     rowLength * columnLength
   }
