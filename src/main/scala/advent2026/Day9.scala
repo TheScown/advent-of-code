@@ -27,7 +27,7 @@ case class Day9(input: Vector[String]) extends Problem {
     val initialState = (grid, connections)
 
     // The top left corner is always F, so to the right makes a reasonable starting point
-    val (finalGrid, _) = BFS.solve(initialState)(s => s._2.componentCount == 1 + wallCount && s._1.count(_ == '.') == 0) { case ((grid, connections), _) =>
+    val (finalGrid, _) = DFS.solve(initialState)(s => s._2.componentCount == 1 + wallCount && s._1.count(_ == '.') == 0) { case ((grid, connections), _) =>
       val emptySpace = grid.zipWithIndex.find(_._1 == '.').get._2
       val usableNeighbours = getUsableNeighbours(grid, emptySpace)
       val (emptyNeighbours, placedNeighbours) = usableNeighbours.partition(_._2 == '.')
